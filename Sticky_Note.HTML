@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sticky Notes</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#f4f4f4;
+    padding:30px;
+}
+
+#addBtn{
+    padding:10px 20px;
+    font-size:16px;
+    margin-bottom:20px;
+}
+
+.note{
+    background:yellow;
+    padding:15px;
+    width:200px;
+    min-height:150px;
+    margin:10px;
+    display:inline-block;
+    position:relative;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    border:none;
+    background:transparent;
+    resize:none;
+}
+
+.delete{
+    position:absolute;
+    top:5px;
+    right:5px;
+    cursor:pointer;
+}
+
+</style>
+
+</head>
+<body>
+
+<h1>Sticky Notes</h1>
+
+<button id="addBtn">Add Note</button>
+
+<div id="notesContainer"></div>
+
+<script>
+
+const addBtn = document.getElementById("addBtn")
+const container = document.getElementById("notesContainer")
+
+function loadNotes(){
+
+    const notes = JSON.parse(localStorage.getItem("notes")) || []
+
+    container.innerHTML = ""
+
+    notes.forEach((note,index)=>{
+        createNote(note,index)
+    })
+
+}
+
+function saveNotes(){
+
+    const notes = []
+
+    document.querySelectorAll("textarea").forEach(note=>{
+        notes.push(note.value)
+    })
+
+    localStorage.setItem("notes",JSON.stringify(notes))
+}
+
+function createNote(text="",index){
+
+    const noteDiv = document.createElement("div")
+    noteDiv.className="note"
+
+    noteDiv.innerHTML=`
+    <span class="delete">❌</span>
+    <textarea>${text}</textarea>
+    `
+
+    const textarea = noteDiv.querySelector("textarea")
+    const del = noteDiv.querySelector(".delete")
+
+    textarea.addEventListener("input",saveNotes)
+
+    del.onclick=()=>{
+        noteDiv.remove()
+        saveNotes()
+    }
+
+    container.appendChild(noteDiv)
+
+}
+
+addBtn.onclick=()=>{
+    createNote()
+}
+
+loadNotes()
+
+</script>
+
+</body>
+</html>
